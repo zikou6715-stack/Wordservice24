@@ -1,0 +1,6 @@
+{
+  "name": "خدمات تونس | KHADMET TOUNES",
+  "description": "منصة خدمات تونسية شاملة تجمع مقدمي الخدمات المعتمدين في جميع ولايات ومعتمديات الجمهورية التونسية الـ 24 في مكان واحد.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

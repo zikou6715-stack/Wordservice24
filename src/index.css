@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-navy-950: #071327;
+  --color-navy-900: #0b1e3d;
+  --color-navy-800: #132b52;
+  --color-navy-700: #1d3c6d;
+  --color-navy-50: #f1f5fa;
+  --color-accent-700: #5b21b6;
+  --color-accent-600: #6d28d9;
+  --color-accent-500: #7c3aed;
+  --color-accent-100: #ede9fe;
+  --color-accent-50: #f5f3ff;
+  --color-surface: #f6f8fb;
+  --color-hairline: #e6eaf0;
+  --font-display: "Cairo", system-ui, -apple-system, sans-serif;
+  --font-sans: "Tajawal", "Cairo", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: #0b1e3d;
+    background-color: #ffffff;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, select, input, textarea {
+    outline-color: #6d28d9;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}

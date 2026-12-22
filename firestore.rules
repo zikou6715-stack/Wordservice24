@@ -1,0 +1,311 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'zikou6715@gmail.com'
+      );
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidOptionalUrl(data, key, maxLen) {
+      return !(key in data) || (
+        data[key] is string &&
+        data[key].size() <= maxLen &&
+        (data[key].size() == 0 || data[key].matches('^https://[^\\s]+$'))
+      );
+    }
+
+    function isValidOptionalPhone(data, key) {
+      return !(key in data) || (
+        data[key] is string &&
+        data[key].size() <= 20 &&
+        (data[key].size() == 0 || data[key].matches('^[+0-9\\s\\-()]{8,20}$'))
+      );
+    }
+
+    // Validation Blueprint: ProviderProfile
+    function isValidProvider(data) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'categoryId', 'categoryName',
+          'description', 'governorateId', 'governorateName',
+          'delegation', 'verificationStatus', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'displayName', 'categoryId', 'categoryName',
+          'description', 'governorateId', 'governorateName',
+          'delegation', 'workingHours', 'logoUrl', 'phonePublic',
+          'addressPublic', 'verificationStatus', 'reviewNote',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.displayName is string && data.displayName.size() >= 2 && data.displayName.size() <= 120 &&
+        data.categoryId is string && isValidId(data.categoryId) &&
+        data.categoryName is string && data.categoryName.size() >= 2 && data.categoryName.size() <= 120 &&
+        data.description is string && data.description.size() >= 15 && data.description.size() <= 1500 &&
+        data.governorateId is string && isValidId(data.governorateId) &&
+        data.governorateName is string && data.governorateName.size() >= 2 && data.governorateName.size() <= 120 &&
+        data.delegation is string && data.delegation.size() >= 2 && data.delegation.size() <= 120 &&
+        data.verificationStatus in ['pending', 'approved', 'rejected'] &&
+        isValidOptionalString(data, 'workingHours', 160) &&
+        isValidOptionalUrl(data, 'logoUrl', 500) &&
+        isValidOptionalPhone(data, 'phonePublic') &&
+        isValidOptionalString(data, 'addressPublic', 240) &&
+        isValidOptionalString(data, 'reviewNote', 500) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ProviderPrivateInfo (PII Isolated)
+    function isValidProviderPrivate(data) {
+      return data.keys().hasAll(['ownerId', 'email', 'googleName', 'phone', 'address', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'email', 'googleName', 'phone', 'address', 'updatedAt']) &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 180 &&
+        data.googleName is string && data.googleName.size() >= 1 && data.googleName.size() <= 120 &&
+        data.phone is string && data.phone.size() >= 8 && data.phone.size() <= 20 &&
+        data.phone.matches('^[+0-9\\s\\-()]{8,20}$') &&
+        data.address is string && data.address.size() >= 4 && data.address.size() <= 240 &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ServiceListing
+    function isValidService(data) {
+      return data.keys().hasAll([
+          'providerId', 'ownerId', 'providerName', 'providerVerified',
+          'title', 'description', 'keywords', 'categoryId', 'categoryName',
+          'governorateId', 'governorateName', 'delegation', 'active',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'providerId', 'ownerId', 'providerName', 'providerVerified',
+          'title', 'description', 'keywords', 'categoryId', 'categoryName',
+          'governorateId', 'governorateName', 'delegation', 'workingHours',
+          'contactPhone', 'address', 'priceHint', 'active',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.providerId is string && isValidId(data.providerId) &&
+        data.ownerId is string && isValidId(data.ownerId) &&
+        data.providerName is string && data.providerName.size() >= 2 && data.providerName.size() <= 120 &&
+        data.providerVerified is bool &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 140 &&
+        data.description is string && data.description.size() >= 15 && data.description.size() <= 1500 &&
+        data.keywords is list && data.keywords.size() <= 10 &&
+        (data.keywords.size() == 0 || data.keywords[0] is string) &&
+        data.categoryId is string && isValidId(data.categoryId) &&
+        data.categoryName is string && data.categoryName.size() >= 2 && data.categoryName.size() <= 120 &&
+        data.governorateId is string && isValidId(data.governorateId) &&
+        data.governorateName is string && data.governorateName.size() >= 2 && data.governorateName.size() <= 120 &&
+        data.delegation is string && data.delegation.size() >= 2 && data.delegation.size() <= 120 &&
+        isValidOptionalString(data, 'workingHours', 160) &&
+        isValidOptionalPhone(data, 'contactPhone') &&
+        isValidOptionalString(data, 'address', 240) &&
+        isValidOptionalString(data, 'priceHint', 80) &&
+        data.active is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: ServiceCategory
+    function isValidCategory(data) {
+      return data.keys().hasAll(['name', 'description', 'iconKey', 'order']) &&
+        data.keys().hasOnly(['name', 'description', 'iconKey', 'order', 'popular']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.description is string && data.description.size() <= 500 &&
+        data.iconKey is string && data.iconKey.size() <= 40 &&
+        data.order is number &&
+        (!('popular' in data) || data.popular is bool);
+    }
+
+    // Validation Blueprint: Governorate
+    function isValidGovernorate(data) {
+      return data.keys().hasAll(['name', 'code', 'region', 'order', 'delegations']) &&
+        data.keys().hasOnly(['name', 'code', 'region', 'order', 'delegations']) &&
+        data.name is string && data.name.size() >= 2 && data.name.size() <= 120 &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 10 &&
+        data.region is string && data.region.size() >= 2 && data.region.size() <= 80 &&
+        data.order is number &&
+        data.delegations is list && data.delegations.size() <= 30 &&
+        (data.delegations.size() == 0 || data.delegations[0] is string);
+    }
+
+    // /admins/{adminUid}
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (
+        (isSignedIn() && request.auth.uid == adminUid) || isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin() && isValidId(adminUid);
+    }
+
+    // /providers/{providerId}
+    match /providers/{providerId} {
+      allow get: if isValidId(providerId) && (
+        resource.data.verificationStatus in ['approved', 'pending'] ||
+        (isSignedIn() && request.auth.uid == providerId) ||
+        isAdmin()
+      );
+      allow list: if resource.data.verificationStatus in ['approved', 'pending'] ||
+        (isSignedIn() && resource.data.ownerId == request.auth.uid) ||
+        isAdmin();
+      allow create: if isSignedIn() &&
+        isValidId(providerId) &&
+        providerId == request.auth.uid &&
+        isValidProvider(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().verificationStatus == 'pending' &&
+        !('reviewNote' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isSignedIn() &&
+        isValidId(providerId) &&
+        isValidProvider(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'verificationStatus', 'reviewNote', 'updatedAt'
+            ])
+          ) || (
+            request.auth.uid == providerId &&
+            incoming().verificationStatus == existing().verificationStatus &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'categoryId', 'categoryName', 'description',
+              'governorateId', 'governorateName', 'delegation',
+              'workingHours', 'logoUrl', 'phonePublic', 'addressPublic', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isSignedIn() &&
+        isValidId(providerId) &&
+        (request.auth.uid == providerId || isAdmin());
+    }
+
+    // /providers_private/{providerId} — Strict PII isolation
+    match /providers_private/{providerId} {
+      allow get: if isValidId(providerId) && (
+        (isSignedIn() && request.auth.uid == providerId) || isAdmin()
+      );
+      allow list: if isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(providerId) &&
+        providerId == request.auth.uid &&
+        isValidProviderPrivate(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedEmail() &&
+        isValidId(providerId) &&
+        isValidProviderPrivate(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().email == existing().email &&
+        incoming().updatedAt == request.time &&
+        request.auth.uid == providerId &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'googleName', 'phone', 'address', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedEmail() &&
+        isValidId(providerId) &&
+        (request.auth.uid == providerId || isAdmin());
+    }
+
+    // /services/{serviceId}
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (
+        (resource.data.active == true && resource.data.providerVerified == true) ||
+        (isSignedIn() && resource.data.ownerId == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if (resource.data.active == true && resource.data.providerVerified == true) ||
+        (isSignedIn() && resource.data.ownerId == request.auth.uid) ||
+        isAdmin();
+      allow create: if isVerifiedEmail() &&
+        isValidId(serviceId) &&
+        isValidService(incoming()) &&
+        incoming().ownerId == request.auth.uid &&
+        incoming().providerId == request.auth.uid &&
+        exists(/databases/$(database)/documents/providers/$(request.auth.uid)) &&
+        incoming().providerVerified == (
+          get(/databases/$(database)/documents/providers/$(request.auth.uid)).data.verificationStatus == 'approved'
+        ) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedEmail() &&
+        isValidId(serviceId) &&
+        isValidService(incoming()) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().providerId == existing().providerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          (
+            isAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'providerVerified', 'active', 'updatedAt'
+            ])
+          ) || (
+            request.auth.uid == existing().ownerId &&
+            incoming().providerVerified == existing().providerVerified &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'providerName', 'title', 'description', 'keywords',
+              'categoryId', 'categoryName', 'governorateId', 'governorateName',
+              'delegation', 'workingHours', 'contactPhone', 'address',
+              'priceHint', 'active', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isVerifiedEmail() &&
+        isValidId(serviceId) &&
+        (request.auth.uid == existing().ownerId || isAdmin());
+    }
+
+    // /categories/{categoryId}
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming());
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    // /governorates/{governorateId}
+    match /governorates/{governorateId} {
+      allow get: if isValidId(governorateId);
+      allow list: if true;
+      allow create, update: if isAdmin() && isValidId(governorateId) && isValidGovernorate(incoming());
+      allow delete: if isAdmin() && isValidId(governorateId);
+    }
+  }
+}

@@ -1,0 +1,334 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator registry document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "ProviderProfile": {
+      "title": "ProviderProfile",
+      "description": "Public profile for a registered Tunisian service provider. Unapproved providers are only readable by owner and admins.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "categoryId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "categoryName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 1500
+        },
+        "governorateId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "governorateName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "delegation": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "workingHours": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "pattern": "^https://[^\\s]+$"
+        },
+        "phonePublic": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[+0-9\\s\\-()]{8,20}$"
+        },
+        "addressPublic": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "reviewNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "categoryId",
+        "categoryName",
+        "description",
+        "governorateId",
+        "governorateName",
+        "delegation",
+        "verificationStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProviderPrivateInfo": {
+      "title": "ProviderPrivateInfo",
+      "description": "Isolated PII document storing provider Google account email, phone, and private address.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "googleName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[+0-9\\s\\-()]{8,20}$"
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "email", "googleName", "phone", "address", "updatedAt"]
+    },
+    "ServiceListing": {
+      "title": "ServiceListing",
+      "description": "A published service listing created by a registered service provider.",
+      "type": "object",
+      "properties": {
+        "providerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "providerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "providerVerified": {
+          "type": "boolean"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140
+        },
+        "description": {
+          "type": "string",
+          "minLength": 15,
+          "maxLength": 1500
+        },
+        "keywords": {
+          "type": "array",
+          "description": "Up to 10 search keywords."
+        },
+        "categoryId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "categoryName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "governorateId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "governorateName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "delegation": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "workingHours": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "contactPhone": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^[+0-9\\s\\-()]{8,20}$"
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "priceHint": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "providerId",
+        "ownerId",
+        "providerName",
+        "providerVerified",
+        "title",
+        "description",
+        "keywords",
+        "categoryId",
+        "categoryName",
+        "governorateId",
+        "governorateName",
+        "delegation",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceCategory": {
+      "title": "ServiceCategory",
+      "description": "Official service category taxonomy managed by administrators.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "iconKey": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "order": {
+          "type": "number"
+        },
+        "popular": {
+          "type": "boolean"
+        }
+      },
+      "required": ["name", "description", "iconKey", "order"]
+    },
+    "Governorate": {
+      "title": "Governorate",
+      "description": "Tunisian governorate and its officially recognized delegations.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "region": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "order": {
+          "type": "number"
+        },
+        "delegations": {
+          "type": "array",
+          "description": "Bounded list of up to 30 official delegation names."
+        }
+      },
+      "required": ["name", "code", "region", "order", "delegations"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "AdminRecord" },
+      "description": "Authorized admin UID allowlist managed strictly by admins."
+    },
+    "/providers/{providerId}": {
+      "schema": { "$ref": "ProviderProfile" },
+      "description": "Public service provider profiles keyed by owner Firebase Auth UID."
+    },
+    "/providers_private/{providerId}": {
+      "schema": { "$ref": "ProviderPrivateInfo" },
+      "description": "Isolated PII (Google email, phone, address) readable only by owner and admins."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "ServiceListing" },
+      "description": "Service listings linked to registered providers."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "ServiceCategory" },
+      "description": "Admin-managed service categories."
+    },
+    "/governorates/{governorateId}": {
+      "schema": { "$ref": "Governorate" },
+      "description": "Admin-managed Tunisian governorates and delegations."
+    }
+  }
+}
